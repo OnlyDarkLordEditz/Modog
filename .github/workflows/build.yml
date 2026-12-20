@@ -1,0 +1,25 @@
+name: build
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unzip project
+        run: unzip -q powered-swords-1.1.0-source.zip -d proj
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 25
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 9.6.0
+      - name: Build
+        run: gradle build
+        working-directory: proj
+      - uses: actions/upload-artifact@v4
+        with:
+          name: powered-swords-jar
+          path: |
+            proj/build/libs/*.jar
+            !proj/build/libs/*-sources.jar
